@@ -3,6 +3,7 @@ using Common.Models;
 using DataAccess.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WebApplication1.Factory;
 
 namespace WebApplication1.Controllers
 {
@@ -40,18 +41,11 @@ namespace WebApplication1.Controllers
         public IActionResult SelfBorrow() { return View(); }
 
         [HttpPost]
-        public IActionResult SelfBorrow(Reservation r) 
+        public IActionResult SelfBorrow(Reservation r, [FromServices]NotificationFactory nf) 
         {
             if( _booksRepository.GetBook(r.BookFK) ==null)
             {
                 TempData["error"] = "Book doesn't exist";
-                return RedirectToAction("Index");
-            }
-
-            if(_reservationsRepository.GetReservations().Where(x=>x.DateReturned == null 
-            && x.BookFK == r.BookFK).Count() ==1)
-            {
-                TempData["error"] = "Book cannot be borrowed at the moment";
                 return RedirectToAction("Index");
             }
 
@@ -63,7 +57,19 @@ namespace WebApplication1.Controllers
                 r.DateDue = _summerPolicy.CalculateDueDate(r.DateTaken);
             else r.DateDue = _winterPolicy.CalculateDueDate(r.DateTaken);
 
-                _reservationsRepository.ReserveABook(r);
+            var notificationStrategy = nf.Create(_reservationsRepository, r);
+            notificationStrategy.Notify(User.Identity.Name, "admin@ourlibrary.com",
+                $"Name of book {r.BookFK}, Date attempted: {r.DateTaken.ToShortDateString()}");
+
+            if (_reservationsRepository.GetReservations().Where(x => x.DateReturned == null
+          && x.BookFK == r.BookFK).Count() == 1)
+            {
+                TempData["error"] = "Book cannot be borrowed at the moment";
+                return RedirectToAction("Index");
+            }
+            _reservationsRepository.ReserveABook(r);
+
+
 
             TempData["message"] = "Reservation saved";
             return RedirectToAction("Index");

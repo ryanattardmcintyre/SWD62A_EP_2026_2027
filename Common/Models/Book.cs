@@ -33,5 +33,7 @@ namespace Common.Models
         public bool Available { get; set; }
 
         public string Cover { get; set; }
+
+
     }
 }
