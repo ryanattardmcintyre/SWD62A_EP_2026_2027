@@ -180,6 +180,20 @@
         </form>
     </div>
 
+    <div class="search-panel">
+        <form method="post" action="/Books/Sort" >
+            <input type="radio" name="o" value="true" /> Ascending &nbsp;
+            <input type="radio" name="o" value="false" /> Descending &nbsp;
+
+
+            <input type="submit" name="choice" value="Sort By Name" class="btn btn-outline-warning" />
+            <input type="submit" name="choice" value="Sort By Year" class="btn btn-outline-success" />
+            <input type="submit" name="choice" value="Sort By Year Then By Name" class="btn btn-outline-primary" />
+        </form>
+    </div>
+
+
+
     <!-- Results -->
     <div class="d-flex justify-content-between
                 align-items-center mb-3">

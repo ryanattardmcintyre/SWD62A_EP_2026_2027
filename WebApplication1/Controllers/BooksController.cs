@@ -3,6 +3,7 @@ using Common.Models;
 using DataAccess.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
+using WebApplication1.StrategyDesignPattern;
 
 namespace WebApplication1.Controllers
 {
@@ -10,17 +11,28 @@ namespace WebApplication1.Controllers
     {
         private IBooksRepository _booksRepository;
         private CategoriesRepository _categoriesRepository;
+        private ISortingPolicy _sortingPolicy;
         public BooksController(IBooksRepository booksRepository,
                 CategoriesRepository categoriesRepository)
         {
+            _sortingPolicy = new SortByName();
             _booksRepository = booksRepository;
             _categoriesRepository = categoriesRepository;
         }
 
+        public IActionResult Sort(string choice, bool o, [FromServices] SortingFactory sf)
+        {
+            _sortingPolicy = sf.Create(choice);
+            var list = _booksRepository.GetBooks();
+            list = _sortingPolicy.Sort(list, o);
+            return View("Index", list);
+
+        }
+        
         public IActionResult Index()
         {
             var list =_booksRepository.GetBooks();
-            list = list.OrderBy(b => b.Title);
+            list =_sortingPolicy.Sort(list);
 
             return View(list); //passing an object/list of objects to a page
                                //passing a Model of type List<Book> to the page
